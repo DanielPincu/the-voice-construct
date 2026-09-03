@@ -1,0 +1,22 @@
+{
+  "name": "the-voice-construct",
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "node server/setup.js",
+    "dev": "node server/index.js --dev",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "private": true
+}
