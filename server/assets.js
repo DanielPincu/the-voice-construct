@@ -13,3 +13,10 @@ export const modelSource = {
   repo: 'phonon-31m-en',
   revision: '92741c5b07d085ff840e26fea8ce43110b87852f',
   directory: model,
+}
+export const catalogSource = {
+  repo: 'phonon-voices',
+  revision: 'da6c9ec0d47be8df5c87c730a3aa97187f3229c3',
+  directory: catalog,
+}
+
