@@ -8,3 +8,13 @@ export function readPcm(wav) {
 
   let formatMatches = false
   let pcm
+  for (let offset = 12; offset + 8 <= wav.length;) {
+    const name = wav.toString('ascii', offset, offset + 4)
+    const size = wav.readUInt32LE(offset + 4)
+    const start = offset + 8
+    if (start + size > wav.length) break
+    if (name === 'fmt ' && size >= 16) {
+      formatMatches = wav.readUInt16LE(start) === 1 && wav.readUInt16LE(start + 2) === 1 &&
+        wav.readUInt32LE(start + 4) === sampleRate && wav.readUInt16LE(start + 14) === 16
+    }
+    if (name === 'data') pcm = wav.subarray(start, start + size)
