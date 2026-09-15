@@ -20,3 +20,10 @@ export const catalogSource = {
   directory: catalog,
 }
 
+export const modelFiles = ['config.json', 'tokenizer.json', weights, 'default-voice.safetensors']
+
+export async function englishVoices() {
+  const manifest = await readFile(join(catalog, 'voices.jsonl'), 'utf8')
+  return manifest.trim().split('\n').map(line => JSON.parse(line))
+    .filter(voice => voice.language === 'en')
+    .map(voice => ({
