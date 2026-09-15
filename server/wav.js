@@ -27,3 +27,13 @@ export function readPcm(wav) {
   return pcm
 }
 
+export function headerFor(byteLength) {
+  if (byteLength > 0xffffffff - 36) throw new Error('This recording exceeds the WAV size limit.')
+  const header = Buffer.alloc(44)
+  header.write('RIFF', 0)
+  header.writeUInt32LE(36 + byteLength, 4)
+  header.write('WAVEfmt ', 8)
+  header.writeUInt32LE(16, 16)
+  header.writeUInt16LE(1, 20)
+  header.writeUInt16LE(1, 22)
+  header.writeUInt32LE(sampleRate, 24)
