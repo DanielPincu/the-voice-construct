@@ -27,3 +27,10 @@ export async function englishVoices() {
   return manifest.trim().split('\n').map(line => JSON.parse(line))
     .filter(voice => voice.language === 'en')
     .map(voice => ({
+      id: voice.voice_id,
+      name: voice.name,
+      description: voice.description,
+      file: join(catalog, voice.filename),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+}
