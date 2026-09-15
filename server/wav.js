@@ -18,3 +18,12 @@ export function readPcm(wav) {
         wav.readUInt32LE(start + 4) === sampleRate && wav.readUInt16LE(start + 14) === 16
     }
     if (name === 'data') pcm = wav.subarray(start, start + size)
+    offset = start + size + (size % 2)
+  }
+  if (!formatMatches || !pcm?.length || pcm.length % 2) {
+    throw new Error('PTTS returned empty or incompatible audio.')
+  }
+
+  return pcm
+}
+
