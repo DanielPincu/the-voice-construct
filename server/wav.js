@@ -37,3 +37,12 @@ export function headerFor(byteLength) {
   header.writeUInt16LE(1, 20)
   header.writeUInt16LE(1, 22)
   header.writeUInt32LE(sampleRate, 24)
+  header.writeUInt32LE(bytesPerSecond, 28)
+  header.writeUInt16LE(2, 32)
+  header.writeUInt16LE(16, 34)
+  header.write('data', 36)
+  header.writeUInt32LE(byteLength, 40)
+  return header
+}
+
+export const durationFor = byteLength => byteLength / bytesPerSecond
