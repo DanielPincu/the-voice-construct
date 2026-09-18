@@ -16,3 +16,11 @@ async function install(source, filename) {
   await mkdir(dirname(destination), { recursive: true })
   const temporary = destination + '.' + process.pid + '.tmp'
   const cacheFile = join(hub, 'models--gradium--' + source.repo, 'snapshots', source.revision, filename)
+  const url = 'https://huggingface.co/gradium/' + source.repo + '/resolve/' + source.revision + '/' + filename
+  try {
+    try {
+      await copyFile(cacheFile, temporary)
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      await exec('/usr/bin/curl', ['-fsSL', '--retry', '2', '--connect-timeout', '15',
+        '--max-time', '120', '-o', temporary, url])
