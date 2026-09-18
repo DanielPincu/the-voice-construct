@@ -7,3 +7,12 @@ import { catalog, catalogSource, englishVoices, modelFiles, modelSource } from '
 
 const exec = promisify(execFile)
 const hub = process.env.HF_HUB_CACHE ||
+  join(process.env.HF_HOME || join(homedir(), '.cache', 'huggingface'), 'hub')
+
+async function install(source, filename) {
+  const destination = join(source.directory, filename)
+  if (await access(destination).then(() => true, () => false)) return
+
+  await mkdir(dirname(destination), { recursive: true })
+  const temporary = destination + '.' + process.pid + '.tmp'
+  const cacheFile = join(hub, 'models--gradium--' + source.repo, 'snapshots', source.revision, filename)
