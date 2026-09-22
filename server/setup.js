@@ -33,3 +33,11 @@ async function install(source, filename) {
 
 await Promise.all([
   ...modelFiles.map(file => install(modelSource, file)),
+  install(catalogSource, 'voices.jsonl'),
+])
+const voices = await englishVoices()
+for (let index = 0; index < voices.length; index += 6) {
+  await Promise.all(voices.slice(index, index + 6).map(voice =>
+    install(catalogSource, voice.file.slice(catalog.length + 1))))
+}
+console.log('Installed the local Q8 model and ' + voices.length + ' English catalog voices.')
