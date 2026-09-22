@@ -24,3 +24,12 @@ async function install(source, filename) {
       if (error.code !== 'ENOENT') throw error
       await exec('/usr/bin/curl', ['-fsSL', '--retry', '2', '--connect-timeout', '15',
         '--max-time', '120', '-o', temporary, url])
+    }
+    await rename(temporary, destination)
+  } finally {
+    await rm(temporary, { force: true })
+  }
+}
+
+await Promise.all([
+  ...modelFiles.map(file => install(modelSource, file)),
