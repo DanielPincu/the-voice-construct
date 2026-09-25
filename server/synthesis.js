@@ -20,3 +20,14 @@ export function splitText(text) {
   }
   const append = piece => {
     if (current.length + piece.length + 1 > segmentLimit) flush()
+    current = current ? current + ' ' + piece : piece
+  }
+
+  for (const paragraph of text.split(/\n\s*\n/u)) {
+    for (const { segment } of sentences.segment(paragraph)) {
+      const sentence = segment.replace(/\s+/gu, ' ').trim()
+      if (!sentence) continue
+      if (sentence.length <= segmentLimit) {
+        append(sentence)
+        continue
+      }
