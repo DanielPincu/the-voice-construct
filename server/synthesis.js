@@ -9,3 +9,14 @@ export const recordings = join(root, 'recordings')
 export const maxTextLength = 500_000
 const segmentLimit = 450
 const sentences = new Intl.Segmenter('en', { granularity: 'sentence' })
+const work = join(recordings, '.work')
+
+export function splitText(text) {
+  const segments = []
+  let current = ''
+  const flush = () => {
+    if (current) segments.push(current)
+    current = ''
+  }
+  const append = piece => {
+    if (current.length + piece.length + 1 > segmentLimit) flush()
