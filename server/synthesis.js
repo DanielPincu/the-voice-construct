@@ -31,3 +31,13 @@ export function splitText(text) {
         append(sentence)
         continue
       }
+
+      flush()
+      for (const word of sentence.split(' ')) {
+        if (word.length <= segmentLimit) {
+          append(word)
+          continue
+        }
+
+        flush()
+        for (const character of word) {
