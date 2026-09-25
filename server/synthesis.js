@@ -41,3 +41,14 @@ export function splitText(text) {
 
         flush()
         for (const character of word) {
+          if (current.length + character.length > segmentLimit) flush()
+          current += character
+        }
+        flush()
+      }
+    }
+    flush()
+  }
+
+  return segments
+}
