@@ -52,3 +52,14 @@ export function splitText(text) {
 
   return segments
 }
+
+function synthesize(text, output, voice, signal) {
+  return new Promise((resolve, reject) => {
+    const args = [
+      '--model', model, '--voice-catalog', catalog, '--weights', weights,
+      '--quant', 'q8_0', '--device', 'cpu', '--lang', 'en', '--output', output,
+    ]
+    if (voice.file) args.push('--voice', voice.file)
+    args.push('--', text)
+
+    const child = spawn(ptts, args, {
