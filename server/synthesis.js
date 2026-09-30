@@ -74,3 +74,13 @@ function synthesize(text, output, voice, signal) {
     child.stderr.on('data', data => { stderr = (stderr + data).slice(-2000) })
     child.on('error', error => { spawnError = error })
     child.on('close', code => {
+      if (spawnError) reject(spawnError)
+      else if (code !== 0) reject(new Error('PTTS exited with status ' + code + '. ' + stderr.trim()))
+      else resolve()
+    })
+  })
+}
+
+async function writeAll(file, buffer, position) {
+  let offset = 0
+  while (offset < buffer.length) {
