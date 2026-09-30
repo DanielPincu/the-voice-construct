@@ -95,3 +95,14 @@ export function createStudio() {
 
   async function generate(run, segments, voice) {
     let directory
+    try {
+      await mkdir(work, { recursive: true })
+      directory = await mkdtemp(join(work, 'job-'))
+      const output = join(directory, 'audio.wav')
+      const part = join(directory, 'segment.wav')
+      const file = await open(output, 'wx')
+      let bytes = 0
+      try {
+        await writeAll(file, headerFor(0), 0)
+        for (const segment of segments) {
+          run.controller.signal.throwIfAborted()
