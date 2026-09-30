@@ -84,3 +84,14 @@ function synthesize(text, output, voice, signal) {
 async function writeAll(file, buffer, position) {
   let offset = 0
   while (offset < buffer.length) {
+    const { bytesWritten } = await file.write(buffer, offset, buffer.length - offset, position + offset)
+    if (!bytesWritten) throw new Error('Could not write the recording.')
+    offset += bytesWritten
+  }
+}
+
+export function createStudio() {
+  let job = null
+
+  async function generate(run, segments, voice) {
+    let directory
