@@ -63,3 +63,14 @@ function synthesize(text, output, voice, signal) {
     args.push('--', text)
 
     const child = spawn(ptts, args, {
+      shell: false,
+      signal,
+      stdio: ['ignore', 'ignore', 'pipe'],
+      env: { ...process.env, HF_HUB_OFFLINE: '1' },
+    })
+    let stderr = ''
+    let spawnError
+    child.stderr.setEncoding('utf8')
+    child.stderr.on('data', data => { stderr = (stderr + data).slice(-2000) })
+    child.on('error', error => { spawnError = error })
+    child.on('close', code => {
