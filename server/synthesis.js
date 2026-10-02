@@ -116,3 +116,14 @@ export function createStudio() {
           run.duration = durationFor(bytes)
         }
         await writeAll(file, headerFor(bytes), 0)
+      } finally {
+        await file.close()
+      }
+
+      const recording = {
+        id: run.id,
+        title: run.title,
+        voice: voice.name,
+        createdAt: new Date().toISOString(),
+        duration: run.duration,
+        elapsed: (Date.now() - run.startedAt) / 1000,
