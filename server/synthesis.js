@@ -138,3 +138,14 @@ export function createStudio() {
     } catch (error) {
       run.status = run.controller.signal.aborted ? 'cancelled' : 'failed'
       if (run.status === 'failed') run.error = error.message
+    } finally {
+      run.finishedAt = Date.now()
+      if (directory) await rm(directory, { recursive: true, force: true }).catch(console.error)
+    }
+  }
+
+  return {
+    status() {
+      if (!job) return null
+      const { controller, task, ...status } = job
+      return { ...status, elapsed: ((status.finishedAt || Date.now()) - status.startedAt) / 1000 }
