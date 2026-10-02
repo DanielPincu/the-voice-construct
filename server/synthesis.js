@@ -127,3 +127,14 @@ export function createStudio() {
         createdAt: new Date().toISOString(),
         duration: run.duration,
         elapsed: (Date.now() - run.startedAt) / 1000,
+      }
+      await writeFile(join(directory, 'recording.json'), JSON.stringify(recording))
+      run.controller.signal.throwIfAborted()
+      run.status = 'saving'
+      await rename(directory, join(recordings, run.id))
+      directory = undefined
+      run.status = 'completed'
+      run.recording = recording
+    } catch (error) {
+      run.status = run.controller.signal.aborted ? 'cancelled' : 'failed'
+      if (run.status === 'failed') run.error = error.message
