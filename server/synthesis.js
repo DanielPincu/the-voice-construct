@@ -106,3 +106,13 @@ export function createStudio() {
         await writeAll(file, headerFor(0), 0)
         for (const segment of segments) {
           run.controller.signal.throwIfAborted()
+          await synthesize(segment, part, voice, run.controller.signal)
+          run.controller.signal.throwIfAborted()
+          const pcm = readPcm(await readFile(part))
+          await writeAll(file, pcm, 44 + bytes)
+          await rm(part)
+          bytes += pcm.length
+          run.completedSegments += 1
+          run.duration = durationFor(bytes)
+        }
+        await writeAll(file, headerFor(bytes), 0)
