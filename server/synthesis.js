@@ -170,3 +170,14 @@ export function createStudio() {
     },
     cancel(id) {
       if (job?.id === id && job.status === 'running') {
+        job.status = 'cancelling'
+        job.controller.abort()
+      }
+      return this.status()
+    },
+    async stop() {
+      if (job) this.cancel(job.id)
+      await job?.task
+    },
+  }
+}
