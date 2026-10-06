@@ -149,3 +149,13 @@ export function createStudio() {
       if (!job) return null
       const { controller, task, ...status } = job
       return { ...status, elapsed: ((status.finishedAt || Date.now()) - status.startedAt) / 1000 }
+    },
+    start(text, title, voice) {
+      if (job && ['running', 'cancelling', 'saving'].includes(job.status)) {
+        throw Object.assign(new Error('A recording is already being generated.'), { status: 409 })
+      }
+      const segments = splitText(text)
+      job = {
+        id: randomUUID(),
+        title: title || [...text.split('\n')[0]].slice(0, 72).join(''),
+        status: 'running',
