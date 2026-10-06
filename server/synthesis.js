@@ -181,3 +181,13 @@ export function createStudio() {
     },
   }
 }
+
+export const recordingId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
+
+export async function listRecordings() {
+  const entries = await readdir(recordings, { withFileTypes: true })
+  const results = await Promise.all(entries
+    .filter(entry => entry.isDirectory() && recordingId.test(entry.name))
+    .map(async entry => JSON.parse(await readFile(join(recordings, entry.name, 'recording.json'), 'utf8'))))
+  return results.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
