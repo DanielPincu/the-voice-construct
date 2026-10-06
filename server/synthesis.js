@@ -159,3 +159,14 @@ export function createStudio() {
         id: randomUUID(),
         title: title || [...text.split('\n')[0]].slice(0, 72).join(''),
         status: 'running',
+        startedAt: Date.now(),
+        totalSegments: segments.length,
+        completedSegments: 0,
+        duration: 0,
+        controller: new AbortController(),
+      }
+      job.task = generate(job, segments, voice)
+      return this.status()
+    },
+    cancel(id) {
+      if (job?.id === id && job.status === 'running') {
