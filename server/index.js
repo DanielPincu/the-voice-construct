@@ -20,3 +20,13 @@ const dist = join(root, 'dist')
 const dev = process.argv.includes('--dev')
 const types = {
   '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+}
+const builtIn = { id: 'default', name: 'Phonon Default', description: 'The voice bundled with the English model.' }
+let voices
+try {
+  voices = [builtIn, ...await englishVoices()]
+  await Promise.all([
+    ...modelFiles.map(name => access(join(model, name))),
