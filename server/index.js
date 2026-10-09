@@ -41,3 +41,14 @@ await access(ptts).catch(() => {
   process.exit(1)
 })
 if (!dev) {
+  await access(join(dist, 'index.html')).catch(() => {
+    console.error('Run npm run build before starting The Voice Construct.')
+    process.exit(1)
+  })
+}
+await mkdir(recordings, { recursive: true })
+const studio = createStudio()
+
+function json(response, status, value) {
+  response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+  response.end(JSON.stringify(value))
