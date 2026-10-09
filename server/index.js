@@ -30,3 +30,14 @@ try {
   voices = [builtIn, ...await englishVoices()]
   await Promise.all([
     ...modelFiles.map(name => access(join(model, name))),
+    ...voices.filter(voice => voice.file).map(voice => access(voice.file)),
+  ])
+} catch (error) {
+  console.error('Local assets are incomplete. Run npm run setup. ' + error.message)
+  process.exit(1)
+}
+await access(ptts).catch(() => {
+  console.error('PTTS was not found at ' + ptts + '. Set PTTS_PATH to its executable if needed.')
+  process.exit(1)
+})
+if (!dev) {
