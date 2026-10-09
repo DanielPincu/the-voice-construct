@@ -9,3 +9,14 @@ import { createStudio, listRecordings, maxTextLength, recordingId, recordings } 
 const port = Number(process.env.PORT || 4173)
 const allowedHosts = new Set(['127.0.0.1:' + port, 'localhost:' + port])
 const publicOrigin = process.env.PUBLIC_ORIGIN ? new URL(process.env.PUBLIC_ORIGIN) : null
+if (publicOrigin) {
+  if (publicOrigin.protocol !== 'https:' || publicOrigin.pathname !== '/' ||
+      publicOrigin.search || publicOrigin.hash || publicOrigin.username || publicOrigin.password) {
+    throw new Error('PUBLIC_ORIGIN must be an HTTPS origin, such as https://studio.example.com')
+  }
+  allowedHosts.add(publicOrigin.host)
+}
+const dist = join(root, 'dist')
+const dev = process.argv.includes('--dev')
+const types = {
+  '.html': 'text/html; charset=utf-8',
