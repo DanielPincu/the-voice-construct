@@ -62,3 +62,14 @@ async function bodyOf(request) {
     if (bytes > 4_000_000) {
       request.resume()
       throw Object.assign(new Error('The request is too large.'), { status: 413 })
+    }
+    buffers.push(part)
+  }
+  try {
+    return JSON.parse(Buffer.concat(buffers).toString('utf8'))
+  } catch {
+    throw Object.assign(new Error('Invalid JSON.'), { status: 400 })
+  }
+}
+
+function parseRange(value, size) {
