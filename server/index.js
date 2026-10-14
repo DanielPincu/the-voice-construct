@@ -73,3 +73,13 @@ async function bodyOf(request) {
 }
 
 function parseRange(value, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(value)
+  if (!match || (!match[1] && !match[2])) return null
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+  return start <= end && start < size ? { start, end } : null
+}
+
+async function serveAudio(request, response, id, download) {
+  const file = join(recordings, id, 'audio.wav')
+  const { size } = await stat(file)
