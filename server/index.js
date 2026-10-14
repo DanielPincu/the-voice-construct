@@ -52,3 +52,13 @@ const studio = createStudio()
 function json(response, status, value) {
   response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
   response.end(JSON.stringify(value))
+}
+
+async function bodyOf(request) {
+  const buffers = []
+  let bytes = 0
+  for await (const part of request.iterator({ destroyOnReturn: false })) {
+    bytes += part.length
+    if (bytes > 4_000_000) {
+      request.resume()
+      throw Object.assign(new Error('The request is too large.'), { status: 413 })
