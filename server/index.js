@@ -115,3 +115,14 @@ async function handle(request, response) {
     ? publicOrigin.origin : 'http://' + request.headers.host
   if (!reads && request.headers.origin && request.headers.origin !== expectedOrigin) {
     return json(response, 403, { error: 'Open The Voice Construct directly to make changes.' })
+  }
+
+  if (pathname === '/api/voices' && method === 'GET') {
+    return json(response, 200, voices.map(({ id, name, description }) => ({ id, name, description })))
+  }
+  if (pathname === '/api/recordings' && method === 'GET') {
+    return json(response, 200, await listRecordings())
+  }
+  const audioRoute = /^\/api\/recordings\/([^/]+)\/audio\.wav$/.exec(pathname)
+  if (reads && audioRoute && recordingId.test(audioRoute[1])) {
+    return serveAudio(request, response, audioRoute[1], searchParams.has('download'))
