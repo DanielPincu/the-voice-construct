@@ -105,3 +105,13 @@ async function serveAudio(request, response, id, download) {
 }
 
 async function handle(request, response) {
+  if (!allowedHosts.has(request.headers.host)) {
+    return json(response, 403, { error: 'This address is not configured for The Voice Construct.' })
+  }
+  const { pathname, searchParams } = new URL(request.url, 'http://localhost')
+  const method = request.method
+  const reads = method === 'GET' || method === 'HEAD'
+  const expectedOrigin = request.headers.host === publicOrigin?.host
+    ? publicOrigin.origin : 'http://' + request.headers.host
+  if (!reads && request.headers.origin && request.headers.origin !== expectedOrigin) {
+    return json(response, 403, { error: 'Open The Voice Construct directly to make changes.' })
