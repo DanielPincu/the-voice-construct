@@ -94,3 +94,14 @@ async function serveAudio(request, response, id, download) {
   if (request.headers.range && !range) {
     response.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + size }).end()
     return
+  }
+  if (range) {
+    headers['Content-Range'] = 'bytes ' + range.start + '-' + range.end + '/' + size
+  }
+  headers['Content-Length'] = range ? range.end - range.start + 1 : size
+  response.writeHead(range ? 206 : 200, headers)
+  if (request.method === 'HEAD') response.end()
+  else await pipeline(createReadStream(file, range ?? {}), response)
+}
+
+async function handle(request, response) {
