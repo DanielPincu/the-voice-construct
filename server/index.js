@@ -83,3 +83,14 @@ function parseRange(value, size) {
 async function serveAudio(request, response, id, download) {
   const file = join(recordings, id, 'audio.wav')
   const { size } = await stat(file)
+  const headers = { 'Content-Type': 'audio/wav', 'Accept-Ranges': 'bytes' }
+  if (download) {
+    const { title } = JSON.parse(await readFile(join(recordings, id, 'recording.json'), 'utf8'))
+    const name = title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') + '.wav'
+    headers['Content-Disposition'] = "attachment; filename*=UTF-8''" +
+      encodeURIComponent(name.toWellFormed()).replace(/['()*]/g, char => '%' + char.charCodeAt(0).toString(16))
+  }
+  const range = request.headers.range ? parseRange(request.headers.range, size) : null
+  if (request.headers.range && !range) {
+    response.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + size }).end()
+    return
