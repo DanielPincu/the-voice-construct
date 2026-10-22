@@ -126,3 +126,13 @@ async function handle(request, response) {
   const audioRoute = /^\/api\/recordings\/([^/]+)\/audio\.wav$/.exec(pathname)
   if (reads && audioRoute && recordingId.test(audioRoute[1])) {
     return serveAudio(request, response, audioRoute[1], searchParams.has('download'))
+  }
+  if (pathname === '/api/job' && method === 'GET') {
+    return json(response, 200, studio.status())
+  }
+  if (pathname === '/api/job' && method === 'POST') {
+    if (request.headers['content-type']?.split(';')[0] !== 'application/json') {
+      return json(response, 415, { error: 'Send the script as JSON.' })
+    }
+    const body = await bodyOf(request)
+    const voice = voices.find(voice => voice.id === body?.voiceId)
