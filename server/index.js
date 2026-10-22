@@ -136,3 +136,14 @@ async function handle(request, response) {
     }
     const body = await bodyOf(request)
     const voice = voices.find(voice => voice.id === body?.voiceId)
+    if (!voice) return json(response, 400, { error: 'Choose an English voice.' })
+    const text = typeof body.text === 'string' ? body.text.trim() : ''
+    if (!text || text.length > maxTextLength || text.includes('\u0000')) {
+      return json(response, 400, { error: 'Enter 1 to 500,000 characters of plain text.' })
+    }
+    const title = typeof body.title === 'string' ? body.title.trim().slice(0, 100) : ''
+    return json(response, 202, studio.start(text, title, voice))
+  }
+  const jobRoute = /^\/api\/job\/([^/]+)$/.exec(pathname)
+  if (method === 'DELETE' && jobRoute && recordingId.test(jobRoute[1])) {
+    return json(response, 200, studio.cancel(jobRoute[1]))
