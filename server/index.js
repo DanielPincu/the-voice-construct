@@ -158,3 +158,13 @@ async function handle(request, response) {
   const file = pathname === '/' ? join(dist, 'index.html') : resolve(dist, '.' + decodeURIComponent(pathname))
   if (!file.startsWith(dist + sep)) return json(response, 404, { error: 'File not found.' })
   const info = await stat(file)
+  if (!info.isFile()) return json(response, 404, { error: 'File not found.' })
+  response.writeHead(200, {
+    'Content-Type': types[extname(file)] || 'application/octet-stream',
+    'Content-Length': info.size,
+    'Cache-Control': 'no-cache',
+  })
+  if (method === 'HEAD') response.end()
+  else await pipeline(createReadStream(file), response)
+}
+
