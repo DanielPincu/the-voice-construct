@@ -147,3 +147,14 @@ async function handle(request, response) {
   const jobRoute = /^\/api\/job\/([^/]+)$/.exec(pathname)
   if (method === 'DELETE' && jobRoute && recordingId.test(jobRoute[1])) {
     return json(response, 200, studio.cancel(jobRoute[1]))
+  }
+  if (pathname.startsWith('/api/')) return json(response, 404, { error: 'Endpoint not found.' })
+
+  if (dev) {
+    vite.middlewares(request, response)
+    return
+  }
+  if (!reads) return json(response, 405, { error: 'Method not allowed.' })
+  const file = pathname === '/' ? join(dist, 'index.html') : resolve(dist, '.' + decodeURIComponent(pathname))
+  if (!file.startsWith(dist + sep)) return json(response, 404, { error: 'File not found.' })
+  const info = await stat(file)
