@@ -168,3 +168,14 @@ async function handle(request, response) {
   else await pipeline(createReadStream(file), response)
 }
 
+const server = createServer((request, response) => {
+  handle(request, response).catch(error => {
+    if (response.destroyed || response.headersSent) return
+    const status = error.status || (error.code === 'ENOENT' ? 404 : 500)
+    if (status === 500) console.error(error)
+    json(response, status, { error: status === 404 ? 'File not found.' : error.message })
+  })
+})
+const vite = dev ? await (await import('vite')).createServer({
+  root,
+  server: { middlewareMode: true, hmr: { server } },
