@@ -34,3 +34,20 @@ function readLocal(key: string) {
     return ''
   }
 }
+
+function writeLocal(key: string, value: string) {
+  try {
+    localStorage.setItem('phonon-' + key, value)
+  } catch {
+    // The editor and player also work with browser storage disabled.
+  }
+}
+
+async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch('/api/' + path, { cache: 'no-store', ...options })
+  const value = await response.json()
+  if (!response.ok) throw new Error(value.error || 'The local server could not complete the request.')
+  return value
+}
+
+function clock(value: number) {
