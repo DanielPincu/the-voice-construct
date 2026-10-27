@@ -179,3 +179,13 @@ const server = createServer((request, response) => {
 const vite = dev ? await (await import('vite')).createServer({
   root,
   server: { middlewareMode: true, hmr: { server } },
+}) : null
+server.listen(port, '127.0.0.1', () => console.log('The Voice Construct is running at http://127.0.0.1:' + port))
+
+async function shutdown() {
+  server.close()
+  await studio.stop()
+  await vite?.close()
+}
+process.once('SIGINT', shutdown)
+process.once('SIGTERM', shutdown)
