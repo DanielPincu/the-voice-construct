@@ -51,3 +51,21 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 function clock(value: number) {
+  const seconds = Math.max(0, Math.floor(value))
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  const tail = String(seconds % 60).padStart(2, '0')
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + tail : minutes + ':' + tail
+}
+
+const metricTime = (seconds: number) => seconds < 60 ? seconds.toFixed(1) + ' s' : clock(seconds)
+
+const audioUrl = (id: string) => '/api/recordings/' + id + '/audio.wav'
+const active = (job: Job | null) => job && ['running', 'saving', 'cancelling'].includes(job.status)
+const message = (error: unknown) => error instanceof Error ? error.message : String(error)
+
+function Wave({ small = false }: { small?: boolean }) {
+  return <span aria-hidden="true" className={small ? 'wave wave-small' : 'wave'}>
+    <i /><i /><i /><i /><i />
+  </span>
+}
