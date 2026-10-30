@@ -104,3 +104,20 @@ function Player({ recording }: { recording: Recording }) {
     <p className="track-title">{recording.title}</p>
     <p className="track-voice">{recording.voice}</p>
     <div className="transport">
+      <button type="button" className="play" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
+        <span aria-hidden="true" className={playing ? 'pause-icon' : 'play-icon'} />
+      </button>
+      <div className="seek">
+        <input aria-label="Seek audio" aria-valuetext={clock(position) + ' of ' + clock(duration)}
+          type="range" min={0} max={duration} step="any" value={Math.min(position, duration)}
+          onChange={event => {
+            const time = Number(event.currentTarget.value)
+            if (audio.current) audio.current.currentTime = time
+            setPosition(time)
+          }} />
+        <div className="times"><span>{clock(position)}</span><span>{clock(duration)}</span></div>
+      </div>
+    </div>
+    {error && <p className="error" role="alert">{error}</p>}
+    <a className="download-button" href={audioUrl(recording.id) + '?download'}>Download WAV <span aria-hidden="true">↓</span></a>
+  </>
