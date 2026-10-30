@@ -86,3 +86,21 @@ function Player({ recording }: { recording: Recording }) {
     }
     try {
       setError('')
+      await element.play()
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setError(message(error))
+    }
+  }
+
+  return <>
+    <audio ref={audio} src={audioUrl(recording.id)} preload="metadata"
+      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      onEnded={() => setPlaying(false)}
+      onLoadedMetadata={event => {
+        if (Number.isFinite(event.currentTarget.duration)) setDuration(event.currentTarget.duration)
+      }}
+      onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
+      onError={() => setError('This recording could not be loaded.')} />
+    <p className="track-title">{recording.title}</p>
+    <p className="track-voice">{recording.voice}</p>
+    <div className="transport">
