@@ -69,3 +69,20 @@ function Wave({ small = false }: { small?: boolean }) {
     <i /><i /><i /><i /><i />
   </span>
 }
+
+function Player({ recording }: { recording: Recording }) {
+  const audio = useRef<HTMLAudioElement>(null)
+  const [playing, setPlaying] = useState(false)
+  const [position, setPosition] = useState(0)
+  const [duration, setDuration] = useState(recording.duration)
+  const [error, setError] = useState('')
+
+  async function toggle() {
+    const element = audio.current
+    if (!element) return
+    if (!element.paused) {
+      element.pause()
+      return
+    }
+    try {
+      setError('')
