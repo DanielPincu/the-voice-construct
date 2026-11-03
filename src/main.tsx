@@ -156,3 +156,21 @@ function App() {
         setJob(current)
       })
       .catch(error => setError(message(error)))
+  }, [])
+
+  useEffect(() => {
+    if (!busy || !jobId) return
+    let disposed = false
+    let timer: ReturnType<typeof setTimeout>
+
+    async function update() {
+      try {
+        const current = await api<Job | null>('job')
+        if (disposed) return
+        setJob(current)
+        if (current?.recording) {
+          const recording = current.recording
+          setRecordings(saved => [recording, ...saved.filter(item => item.id !== recording.id)])
+          setSelected(recording)
+        }
+        if (!active(current)) return
