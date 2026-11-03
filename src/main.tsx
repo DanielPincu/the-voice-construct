@@ -174,3 +174,20 @@ function App() {
           setSelected(recording)
         }
         if (!active(current)) return
+      } catch {
+        if (disposed) return
+      }
+      timer = setTimeout(update, 350)
+    }
+
+    timer = setTimeout(update, 350)
+    return () => {
+      disposed = true
+      clearTimeout(timer)
+    }
+  }, [busy, jobId])
+
+  async function start() {
+    setPending(true)
+    setError('')
+    try {
