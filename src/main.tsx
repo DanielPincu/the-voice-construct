@@ -139,3 +139,20 @@ function App() {
   const jobId = job?.id
   const words = text.match(/\S+/gu)?.length ?? 0
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#17171d' : '#f5f4f8')
+  }, [theme])
+
+  useEffect(() => {
+    Promise.all([api<Voice[]>('voices'), api<Recording[]>('recordings'), api<Job | null>('job')])
+      .then(([available, saved, current]) => {
+        setVoices(available)
+        setVoiceId(id => available.some(voice => voice.id === id) ? id : 'default')
+        const latest = current?.recording
+        const library = latest ? [latest, ...saved.filter(item => item.id !== latest.id)] : saved
+        setRecordings(library)
+        setSelected(library[0] ?? null)
+        setJob(current)
+      })
+      .catch(error => setError(message(error)))
