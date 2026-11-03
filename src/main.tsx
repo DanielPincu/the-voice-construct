@@ -121,3 +121,21 @@ function Player({ recording }: { recording: Recording }) {
     {error && <p className="error" role="alert">{error}</p>}
     <a className="download-button" href={audioUrl(recording.id) + '?download'}>Download WAV <span aria-hidden="true">↓</span></a>
   </>
+}
+
+function App() {
+  const [text, setText] = useState(() => readLocal('script'))
+  const [title, setTitle] = useState(() => readLocal('title'))
+  const [voiceId, setVoiceId] = useState(() => readLocal('voice') || 'default')
+  const [theme, setTheme] = useState(() => readLocal('theme') || systemTheme())
+  const [voices, setVoices] = useState<Voice[]>([])
+  const [recordings, setRecordings] = useState<Recording[]>([])
+  const [selected, setSelected] = useState<Recording | null>(null)
+  const [job, setJob] = useState<Job | null>(null)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+  const busy = Boolean(active(job))
+  const voice = voices.find(voice => voice.id === voiceId)
+  const jobId = job?.id
+  const words = text.match(/\S+/gu)?.length ?? 0
+
