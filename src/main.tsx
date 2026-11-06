@@ -279,3 +279,20 @@ function App() {
               {voices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
             <p className="voice-description">{voice?.description}</p>
+            {busy
+              ? <button className="primary cancel" type="button" onClick={cancel}
+                  disabled={pending || job?.status !== 'running'}>Cancel generation</button>
+              : <button className="primary" type="button" onClick={start}
+                  disabled={pending || !voice || !text.trim()}><span className="generate-icon" aria-hidden="true">✦</span> Generate audio</button>}
+            <div className="generation-status">
+              <div className="status-line"><span role="status">{status}</span><span>{completion}%</span></div>
+              <progress max={100} value={completion} aria-label="Generation progress" />
+              <dl className="stats">
+                <div><dt>Elapsed</dt><dd>{job ? metricTime(job.elapsed) : '—'}</dd></div>
+                <div><dt>Audio duration</dt><dd>{job?.duration ? metricTime(job.duration) : '—'}</dd></div>
+                <div><dt title="Generation time divided by audio duration. Below 1× is faster than real time.">Real-time factor</dt>
+                  <dd>{job?.duration ? (job.elapsed / job.duration).toFixed(2) + '×' : '—'}</dd></div>
+              </dl>
+            </div>
+            {(error || job?.error) && <p className="error" role="alert">{error || job?.error}</p>}
+          </section>
