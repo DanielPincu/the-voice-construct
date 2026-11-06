@@ -244,3 +244,20 @@ function App() {
       </div>
     </header>
 
+    <main>
+      <div className="intro">
+        <h1>Text to speech</h1>
+        <p>Turn scripts, stories, and chapters into spoken audio.</p>
+      </div>
+
+      <div className="workspace">
+        <section className="card script" aria-labelledby="script-heading">
+          <div className="script-header">
+            <h2 id="script-heading">Script</h2>
+            <span className="language">English</span>
+          </div>
+          <label className="sr-only" htmlFor="title">Recording title (optional)</label>
+          <input id="title" className="title-input" value={title} maxLength={100} placeholder="Recording title (optional)"
+            onChange={event => { setTitle(event.target.value); writeLocal('title', event.target.value) }} />
+          <label className="sr-only" htmlFor="script">Script text</label>
+          <textarea id="script" value={text} maxLength={maxLength} placeholder="Write or paste your script here…"
