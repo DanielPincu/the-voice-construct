@@ -209,3 +209,20 @@ function App() {
     if (!job) return
     setPending(true)
     try {
+      await api<Job>('job/' + job.id, { method: 'DELETE' })
+    } catch (error) {
+      setError(message(error))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const completion = job ? Math.round(job.completedSegments / job.totalSegments * 100) : 0
+  let status = 'Ready'
+  if (job?.status === 'running') status = 'Generating segment ' + Math.min(job.completedSegments + 1, job.totalSegments) + ' of ' + job.totalSegments
+  if (job?.status === 'saving') status = 'Saving recording…'
+  if (job?.status === 'cancelling') status = 'Cancelling…'
+  if (job?.status === 'completed') status = 'Saved to recordings'
+  if (job?.status === 'cancelled') status = 'Generation cancelled'
+  if (job?.status === 'failed') status = 'Generation failed'
+
