@@ -261,3 +261,21 @@ function App() {
             onChange={event => { setTitle(event.target.value); writeLocal('title', event.target.value) }} />
           <label className="sr-only" htmlFor="script">Script text</label>
           <textarea id="script" value={text} maxLength={maxLength} placeholder="Write or paste your script here…"
+            onChange={event => { setText(event.target.value); writeLocal('script', event.target.value) }} />
+          <div className="editor-footer">
+            <span>{numbers.format(words)} {words === 1 ? 'word' : 'words'}</span>
+            <span>{numbers.format(text.length)} / {numbers.format(maxLength)} characters</span>
+          </div>
+        </section>
+
+        <div className="inspector">
+          <section className="card synthesis" aria-labelledby="generation-heading">
+            <h2 id="generation-heading">Generation</h2>
+            <p className="model">Phonon-31M English <span>Q8</span></p>
+            <label htmlFor="voice">Voice</label>
+            <select id="voice" value={voiceId} disabled={!voices.length || busy}
+              onChange={event => { setVoiceId(event.target.value); writeLocal('voice', event.target.value) }}>
+              {!voices.length && <option value="default">Loading voices…</option>}
+              {voices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            <p className="voice-description">{voice?.description}</p>
