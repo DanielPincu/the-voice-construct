@@ -191,3 +191,21 @@ function App() {
     setPending(true)
     setError('')
     try {
+      setJob(await api<Job>('job', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, title, voiceId }),
+      }))
+    } catch (error) {
+      setError(message(error))
+      const current = await api<Job | null>('job').catch(() => null)
+      if (active(current)) setJob(current)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  async function cancel() {
+    if (!job) return
+    setPending(true)
+    try {
