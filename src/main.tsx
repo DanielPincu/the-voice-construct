@@ -226,3 +226,21 @@ function App() {
   if (job?.status === 'cancelled') status = 'Generation cancelled'
   if (job?.status === 'failed') status = 'Generation failed'
 
+  return <>
+    <header className="topbar">
+      <div className="topbar-inner">
+        <div className="brand"><Wave /><span>The Voice Construct</span></div>
+        <div className="topbar-actions">
+          <span className="local"><i /> Local studio</span>
+          <button type="button" className="theme" onClick={() => {
+            const next = theme === 'dark' ? 'light' : 'dark'
+            setTheme(next)
+            writeLocal('theme', next)
+          }} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+            <span aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
