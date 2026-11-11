@@ -1,0 +1,15 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+  --background: #f5f4f8;
+  --surface: #fff;
+  --subtle: #f8f7fb;
+  --ink: #242132;
+  --muted: #625e71;
+  --border: #e6e3ed;
+  --accent: #6247c5;
+  --accent-hover: #5138b2;
+  --tint: #ede8fc;
+  --success: #31826a;
+  --danger: #ae3453;
+  --shadow: 0 2px 6px #30234d08, 0 1px 2px #30234d05;
