@@ -296,3 +296,21 @@ function App() {
             </div>
             {(error || job?.error) && <p className="error" role="alert">{error || job?.error}</p>}
           </section>
+
+          <section className="card player" aria-labelledby="playback-heading">
+            <h2 id="playback-heading">Playback</h2>
+            {selected ? <Player key={selected.id} recording={selected} /> : <div className="player-empty">
+              <Wave small />
+              <p>Generate audio or open a saved recording to listen.</p>
+            </div>}
+          </section>
+        </div>
+      </div>
+
+      <section className="card library" aria-labelledby="recordings-heading">
+        <div className="library-header">
+          <h2 id="recordings-heading">Recordings</h2>
+          <span>{recordings.length} saved locally</span>
+        </div>
+        {recordings.length > 0 ? <ul>
+          {recordings.map(recording => <li key={recording.id} className={selected?.id === recording.id ? 'selected' : ''}>
