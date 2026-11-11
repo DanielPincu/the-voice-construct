@@ -314,3 +314,20 @@ function App() {
         </div>
         {recordings.length > 0 ? <ul>
           {recordings.map(recording => <li key={recording.id} className={selected?.id === recording.id ? 'selected' : ''}>
+            <button type="button" className="recording" aria-pressed={selected?.id === recording.id}
+              onClick={() => setSelected(recording)}>
+              <span className="recording-icon"><Wave small /></span>
+              <span className="recording-text"><strong>{recording.title}</strong>
+                <span>{recording.voice} · {dates.format(new Date(recording.createdAt))}</span></span>
+              <span className="recording-duration">{clock(recording.duration)}</span>
+            </button>
+            <a className="row-download" href={audioUrl(recording.id) + '?download'}
+              aria-label={'Download ' + recording.title + ' as WAV'} title="Download WAV">↓</a>
+          </li>)}
+        </ul> : <p className="library-empty">Your generated WAV files will appear here.</p>}
+      </section>
+    </main>
+  </>
+}
+
+createRoot(document.getElementById('root')!).render(<App />)
