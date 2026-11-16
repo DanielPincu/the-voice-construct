@@ -57,3 +57,18 @@ h2 { font-size: 15px; font-weight: 680; letter-spacing: -.015em; }
 .topbar-inner {
   width: min(1120px, calc(100% - 64px));
   min-height: 65px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand, .topbar-actions, .local { display: flex; align-items: center; }
+.brand { gap: 10px; font-size: 15px; font-weight: 700; }
+.topbar-actions { gap: 18px; }
+.local { gap: 7px; color: var(--muted); font-size: 12px; }
+.local i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+.theme {
+  width: 35px;
+  height: 35px;
+  display: grid;
