@@ -28,3 +28,18 @@
   --tint: #342b4c;
   --success: #71caac;
   --danger: #f799ae;
+  --shadow: 0 2px 8px #0002;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--background); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button:disabled, select:disabled { cursor: default; opacity: .58; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+h1, h2, p { margin: 0; }
+h2 { font-size: 15px; font-weight: 680; letter-spacing: -.015em; }
+
