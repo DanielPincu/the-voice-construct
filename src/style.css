@@ -13,3 +13,18 @@
   --success: #31826a;
   --danger: #ae3453;
   --shadow: 0 2px 6px #30234d08, 0 1px 2px #30234d05;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #17171d;
+  --surface: #212129;
+  --subtle: #272631;
+  --ink: #f2effa;
+  --muted: #b7b2c5;
+  --border: #363442;
+  --accent: #b6a4ff;
+  --accent-hover: #c9bcff;
+  --tint: #342b4c;
+  --success: #71caac;
+  --danger: #f799ae;
