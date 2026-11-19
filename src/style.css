@@ -87,3 +87,18 @@ h2 { font-size: 15px; font-weight: 680; letter-spacing: -.015em; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 2px;
+  background: #6247c5;
+  color: #fff;
+  border-radius: 9px;
+}
+.wave i { width: 2px; height: 7px; border-radius: 8px; background: currentColor; }
+.wave i:nth-child(2), .wave i:nth-child(4) { height: 12px; }
+.wave i:nth-child(3) { height: 18px; }
+.wave-small { background: var(--tint); color: var(--accent); }
+
+main { width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: 42px 0 40px; }
+.intro { margin-bottom: 25px; }
+h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 730; letter-spacing: -.05em; line-height: 1.1; }
+.intro p { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
