@@ -146,3 +146,18 @@ textarea::placeholder, .title-input::placeholder { color: var(--muted); opacity:
   padding: 13px 20px;
   font-variant-numeric: tabular-nums;
 }
+
+.inspector { display: grid; align-content: start; gap: 18px; }
+.synthesis, .player { padding: 18px; }
+.model { color: var(--muted); font-size: 12px; margin: 6px 0 18px; }
+.model span { margin-left: 4px; padding: 2px 5px; background: var(--tint); color: var(--accent); border-radius: 4px; font-weight: 650; }
+.synthesis label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 620; }
+select {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--subtle);
+  font-size: 14px;
