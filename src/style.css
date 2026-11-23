@@ -161,3 +161,17 @@ select {
   border-radius: 8px;
   background: var(--subtle);
   font-size: 14px;
+}
+.voice-description { min-height: 36px; margin: 7px 0 12px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--accent);
