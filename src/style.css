@@ -249,3 +249,18 @@ dd { margin: 4px 0 0; font-size: 14px; font-weight: 640; font-variant-numeric: t
 .recording {
   flex: 1;
   display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+.recording-text { display: grid; gap: 3px; min-width: 0; }
+.recording-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recording-text strong { font-size: 13px; }
+.recording-text span, .recording-duration { color: var(--muted); font-size: 12px; }
+.recording-duration { margin-left: auto; font-variant-numeric: tabular-nums; }
+.row-download { display: grid; place-items: center; width: 32px; height: 36px; border-radius: 8px; color: var(--accent); text-decoration: none; font-size: 18px; }
