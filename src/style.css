@@ -234,3 +234,18 @@ dd { margin: 4px 0 0; font-size: 14px; font-weight: 640; font-variant-numeric: t
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.library { margin-top: 18px; overflow: hidden; }
+.library-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.library-empty { padding: 18px 20px; color: var(--muted); font-size: 13px; }
+.library ul { margin: 0; padding: 0; list-style: none; }
+.library li { display: flex; align-items: center; padding: 5px 12px; border-bottom: 1px solid var(--border); }
+.library li:last-child { border-bottom: 0; }
+.library li.selected { background: var(--subtle); }
+.recording {
+  flex: 1;
+  display: flex;
