@@ -34,3 +34,14 @@ This example uses a domain such as `studio.example.com` and Caddy as the HTTPS r
 2. Copy this project to the VPS, including `assets/model/` and `assets/catalog/`. You can omit `node_modules/`, `dist/`, and local recordings. In the project directory on the VPS, run `npm ci` and `npm run build`. If you did not copy `assets/`, run `npm run setup` first to download the model and voices.
 3. Start the server with `PUBLIC_ORIGIN=https://studio.example.com PTTS_PATH=/absolute/path/to/ptts npm start`. Replace the domain and executable path. Use a systemd service to keep this process running after logout and reboot. Set `WorkingDirectory` to the project path, `ExecStart` to the absolute path of `node server/index.js`, and include `PUBLIC_ORIGIN` and `PTTS_PATH` as environment variables. Run the service as a user that can write to `recordings/`.
 4. Configure Caddy with the following Caddyfile, replacing the domain, username, and password hash. Create the hash with `caddy hash-password`. Install and run Caddy as a system service.
+
+```caddyfile
+studio.example.com {
+    basic_auth {
+        studio REPLACE_WITH_CADDY_PASSWORD_HASH
+    }
+    reverse_proxy 127.0.0.1:4173
+}
+```
+
+Caddy obtains and renews the HTTPS certificate when the DNS record and ports are ready. The browser will ask for the configured username and password. Recordings remain on the VPS under `recordings/`, so include that directory in your VPS backups. The app allows one generation job at a time and stores recordings for every authorized visitor in one shared library.
