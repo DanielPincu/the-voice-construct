@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { englishVoices, model, modelFiles, ptts, root } from './assets.js'
-import { createStudio, listRecordings, maxTextLength, recordingId, recordings } from './synthesis.js'
+import { createStudio, deleteRecording, listRecordings, maxTextLength, previewVoice, recordingId, recordings } from './synthesis.js'
 
 const port = Number(process.env.PORT || 4173)
 const allowedHosts = new Set(['127.0.0.1:' + port, 'localhost:' + port])
@@ -24,7 +24,7 @@ const types = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
 }
-const builtIn = { id: 'default', name: 'Phonon Default', description: 'The voice bundled with the English model.' }
+const builtIn = { id: 'default', name: 'Alex', group: 'default', description: 'The voice bundled with the English model.' }
 let voices
 try {
   voices = [builtIn, ...await englishVoices()]
@@ -118,10 +118,25 @@ async function handle(request, response) {
   }
 
   if (pathname === '/api/voices' && method === 'GET') {
-    return json(response, 200, voices.map(({ id, name, description }) => ({ id, name, description })))
+    return json(response, 200, voices.map(({ id, name, group, description }) => ({ id, name, group, description })))
+  }
+  const previewRoute = /^\/api\/voices\/([^/]+)\/preview\.wav$/.exec(pathname)
+  if (reads && previewRoute) {
+    const voice = voices.find(voice => voice.id === previewRoute[1])
+    if (!voice) return json(response, 404, { error: 'Voice not found.' })
+    const file = await previewVoice(voice)
+    const { size } = await stat(file)
+    response.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': size, 'Cache-Control': 'private, max-age=3600' })
+    if (method === 'HEAD') response.end()
+    else await pipeline(createReadStream(file), response)
+    return
   }
   if (pathname === '/api/recordings' && method === 'GET') {
     return json(response, 200, await listRecordings())
+  }
+  const recordingRoute = /^\/api\/recordings\/([^/]+)$/.exec(pathname)
+  if (method === 'DELETE' && recordingRoute && recordingId.test(recordingRoute[1])) {
+    return json(response, 200, await deleteRecording(recordingRoute[1]))
   }
   const audioRoute = /^\/api\/recordings\/([^/]+)\/audio\.wav$/.exec(pathname)
   if (reads && audioRoute && recordingId.test(audioRoute[1])) {

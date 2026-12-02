@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
 
-type Voice = { id: string; name: string; description: string }
+type Voice = { id: string; name: string; group: 'default' | 'female' | 'male' | 'character'; description: string }
 type Recording = {
   id: string
   title: string
@@ -133,6 +133,8 @@ function Player({ recording }: { recording: Recording }) {
 }
 
 function App() {
+  const deleteDialog = useRef<HTMLDialogElement>(null)
+  const previewAudio = useRef<HTMLAudioElement>(null)
   const [text, setText] = useState(() => readLocal('script'))
   const [title, setTitle] = useState(() => readLocal('title'))
   const [voiceId, setVoiceId] = useState(() => readLocal('voice') || 'default')
@@ -143,15 +145,60 @@ function App() {
   const [job, setJob] = useState<Job | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const [recordingToDelete, setRecordingToDelete] = useState<Recording | null>(null)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [libraryError, setLibraryError] = useState('')
+  const [previewLoading, setPreviewLoading] = useState(false)
+  const [previewPlaying, setPreviewPlaying] = useState(false)
+  const [previewError, setPreviewError] = useState('')
   const busy = Boolean(active(job))
   const voice = voices.find(voice => voice.id === voiceId)
   const jobId = job?.id
   const words = text.match(/\S+/gu)?.length ?? 0
 
   useEffect(() => {
+    return () => {
+      const audio = previewAudio.current
+      if (audio) {
+        audio.pause()
+        audio.removeAttribute('src')
+        audio.load()
+      }
+    }
+  }, [voiceId])
+
+  function togglePreview() {
+    const audio = previewAudio.current
+    if (!audio || !voice) return
+    if (previewLoading || !audio.paused) {
+      audio.pause()
+      if (previewLoading) {
+        audio.removeAttribute('src')
+        audio.load()
+      }
+      setPreviewLoading(false)
+      setPreviewPlaying(false)
+      return
+    }
+    setPreviewError('')
+    setPreviewLoading(true)
+    if (!audio.getAttribute('src')) audio.src = '/api/voices/' + encodeURIComponent(voice.id) + '/preview.wav'
+    audio.play().catch(error => {
+      if (error.name !== 'AbortError') {
+        setPreviewError('Could not play this voice sample.')
+        setPreviewLoading(false)
+      }
+    })
+  }
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#17171d' : '#f5f4f8')
   }, [theme])
+
+  useEffect(() => {
+    if (recordingToDelete && !deleteDialog.current?.open) deleteDialog.current?.showModal()
+  }, [recordingToDelete])
 
   useEffect(() => {
     Promise.all([api<Voice[]>('voices'), api<Recording[]>('recordings'), api<Job | null>('job')])
@@ -226,6 +273,22 @@ function App() {
     }
   }
 
+  async function remove() {
+    if (!recordingToDelete) return
+    setDeletingId(recordingToDelete.id)
+    setLibraryError('')
+    try {
+      const saved = await api<Recording[]>('recordings/' + recordingToDelete.id, { method: 'DELETE' })
+      setRecordings(saved)
+      setSelected(current => current?.id === recordingToDelete.id ? saved[0] ?? null : current)
+      deleteDialog.current?.close()
+    } catch (error) {
+      setLibraryError(message(error))
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
   const completion = job ? Math.round(job.completedSegments / job.totalSegments * 100) : 0
   let status = 'Ready'
   if (job?.status === 'running') status = 'Generating segment ' + Math.min(job.completedSegments + 1, job.totalSegments) + ' of ' + job.totalSegments
@@ -240,7 +303,7 @@ function App() {
       <div className="mx-auto flex min-h-[65px] w-[calc(100%-4rem)] max-w-[1120px] items-center justify-between gap-3 max-md:w-[calc(100%-2rem)]">
         <div className="flex items-center gap-2.5 text-[15px] font-bold"><Wave /><span>The Voice Construct</span></div>
         <div className="flex items-center gap-[18px] max-[380px]:gap-[9px]">
-          <span className="flex items-center gap-[7px] text-xs text-muted max-[380px]:text-[11px]"><i className="size-[7px] rounded-full bg-success" /> Local studio</span>
+          <span className="flex items-center gap-[7px] text-xs text-muted max-[380px]:text-[11px]"><i className="size-[7px] rounded-full bg-success" /> Studio ready</span>
           <button type="button" className="grid size-[35px] place-items-center rounded-[9px] border border-border bg-subtle text-xl leading-none hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => {
             const next = theme === 'dark' ? 'light' : 'dark'
             setTheme(next)
@@ -280,14 +343,26 @@ function App() {
         <div className="grid content-start gap-[18px] max-md:gap-3">
           <section className="min-w-0 rounded-[15px] border border-border bg-surface p-[18px] shadow-sm" aria-labelledby="generation-heading">
             <h2 className="text-[15px] font-semibold tracking-[-0.015em]" id="generation-heading">Generation</h2>
-            <p className="mb-[18px] mt-1.5 text-xs text-muted">Phonon-31M English <span className="ml-1 rounded bg-tint px-[5px] py-0.5 font-semibold text-accent">Q8</span></p>
+            <p className="mb-[18px] mt-1.5 text-xs text-muted">English voice model <span className="ml-1 rounded bg-tint px-[5px] py-0.5 font-semibold text-accent">Q8</span></p>
             <label className="mb-[7px] block text-[13px] font-semibold" htmlFor="voice">Voice</label>
-            <select className="block min-h-[38px] w-full rounded-lg border border-border bg-subtle px-2 py-1.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" id="voice" value={voiceId} disabled={!voices.length || busy}
-              onChange={event => { setVoiceId(event.target.value); writeLocal('voice', event.target.value) }}>
-              {!voices.length && <option value="default">Loading voices…</option>}
-              {voices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-            <p className="mb-3 mt-[7px] min-h-9 text-xs leading-[1.45] text-muted">{voice?.description}</p>
+            <div className="flex gap-2">
+              <select className="block min-h-[38px] min-w-0 flex-1 rounded-lg border border-border bg-subtle px-2 py-1.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" id="voice" value={voiceId} disabled={!voices.length || busy}
+                onChange={event => { setPreviewLoading(false); setPreviewPlaying(false); setPreviewError(''); setVoiceId(event.target.value); writeLocal('voice', event.target.value) }}>
+                {!voices.length && <option value="default">Loading voices…</option>}
+                {voices.filter(item => item.group === 'default').map(item => <option key={item.id} value={item.id}>{item.name} (default)</option>)}
+                {(['female', 'male', 'character'] as const).map(group =>
+                  <optgroup key={group} label={{ female: 'Female voices', male: 'Male voices', character: 'Character voices' }[group]}>
+                    {voices.filter(item => item.group === group).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </optgroup>
+                )}
+              </select>
+              <button className="min-h-[38px] w-24 shrink-0 rounded-lg border border-border bg-subtle text-xs font-semibold text-ink hover:enabled:bg-tint disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" type="button" onClick={togglePreview} disabled={!voice} aria-label={(previewLoading ? 'Stop' : previewPlaying ? 'Pause' : 'Play') + ' sample of ' + (voice?.name || 'voice')}>
+                <span aria-hidden="true">{previewLoading ? '◼' : previewPlaying ? '❚❚' : '▶'}</span> {previewLoading ? 'Loading' : previewPlaying ? 'Pause' : 'Preview'}
+              </button>
+            </div>
+            <audio ref={previewAudio} onPlaying={() => { setPreviewLoading(false); setPreviewPlaying(true) }} onPause={() => setPreviewPlaying(false)} onEnded={() => setPreviewPlaying(false)} onError={() => { setPreviewLoading(false); setPreviewPlaying(false); setPreviewError('Could not play this voice sample.') }} />
+            <p className="mb-3 mt-[7px] h-28 text-xs leading-[1.45] text-muted max-[360px]:h-32">{voice?.description}</p>
+            {previewError && <p className="mb-3 text-xs text-danger" role="alert">{previewError}</p>}
             {busy
               ? <button className="flex min-h-10 w-full items-center justify-center gap-[7px] rounded-[9px] border border-border bg-subtle p-2 text-sm font-semibold text-ink hover:enabled:bg-surface hover:enabled:text-danger disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" type="button" onClick={cancel}
                   disabled={pending || job?.status !== 'running'}>Cancel generation</button>
@@ -299,8 +374,8 @@ function App() {
               <dl className="m-0 grid grid-cols-3 gap-[5px]">
                 <div><dt className="text-[11px] text-muted">Elapsed</dt><dd className="mt-1 text-sm font-semibold tabular-nums">{job ? metricTime(job.elapsed) : '—'}</dd></div>
                 <div><dt className="text-[11px] text-muted">Audio duration</dt><dd className="mt-1 text-sm font-semibold tabular-nums">{job?.duration ? metricTime(job.duration) : '—'}</dd></div>
-                <div><dt className="text-[11px] text-muted" title="Generation time divided by audio duration. Below 1× is faster than real time.">Real-time factor</dt>
-                  <dd className="mt-1 text-sm font-semibold tabular-nums">{job?.duration ? (job.elapsed / job.duration).toFixed(2) + '×' : '—'}</dd></div>
+                <div><dt className="text-[11px] text-muted" title="Audio duration divided by generation time. Higher is faster.">Generation speed</dt>
+                  <dd className="mt-1 text-sm font-semibold tabular-nums">{job?.duration && job.elapsed > 0 ? (job.duration / job.elapsed).toFixed(1) + '×' : '—'}</dd></div>
               </dl>
             </div>
             {(error || job?.error) && <p className="mt-2.5 text-[13px] text-danger break-words" role="alert">{error || job?.error}</p>}
@@ -332,10 +407,35 @@ function App() {
             </button>
             <a className="grid h-9 w-8 place-items-center rounded-lg text-lg text-accent no-underline hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={audioUrl(recording.id) + '?download'}
               aria-label={'Download ' + recording.title + ' as WAV'} title="Download WAV">↓</a>
+            <button type="button" className="rounded-lg px-2 py-2 text-xs font-medium text-danger hover:bg-tint disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              aria-label={'Delete ' + recording.title} disabled={deletingId !== null} onClick={() => {
+                setLibraryError('')
+                setRecordingToDelete(recording)
+              }}>Delete</button>
           </li>)}
         </ul> : <p className="px-5 py-[18px] text-[13px] text-muted">Your generated WAV files will appear here.</p>}
       </section>
     </main>
+    <dialog ref={deleteDialog} aria-labelledby="delete-title" aria-describedby="delete-description"
+      onClose={() => setRecordingToDelete(null)}
+      onCancel={event => { if (deletingId) event.preventDefault() }}
+      onClick={event => {
+        if (event.target === event.currentTarget && !deletingId) deleteDialog.current?.close()
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-[420px] rounded-2xl border border-border bg-surface p-6 text-ink shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+      <h2 id="delete-title" className="text-lg font-semibold">Delete recording?</h2>
+      <p id="delete-description" className="mt-2 text-sm leading-6 text-muted break-words">
+        “{recordingToDelete?.title}” and its WAV file will be permanently removed.
+      </p>
+      {libraryError && <p className="mt-3 text-sm text-danger" role="alert">{libraryError}</p>}
+      <div className="mt-6 flex justify-end gap-2">
+        <button type="button" autoFocus disabled={deletingId !== null}
+          onClick={() => deleteDialog.current?.close()}
+          className="rounded-lg border border-border px-4 py-2 text-sm font-medium hover:bg-subtle disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Cancel</button>
+        <button type="button" disabled={deletingId !== null} onClick={remove}
+          className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{deletingId ? 'Deleting…' : 'Delete recording'}</button>
+      </div>
+    </dialog>
   </>
 }
 

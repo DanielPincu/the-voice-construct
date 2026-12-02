@@ -1,6 +1,6 @@
 # The Voice Construct
 
-A local text-to-speech studio for long scripts and audiobooks. It uses React, TypeScript, Vite, Tailwind CSS, and a Node.js server that runs Homebrew PTTS 0.8.0 with the Gradium Phonon-31M English Q8 model on the CPU.
+A local text-to-speech studio for long scripts and audiobooks. It uses React, TypeScript, Vite, Tailwind CSS, and a Node.js server that runs Homebrew PTTS 0.8.0 with Gradium's English 31M Q8 model on the CPU.
 
 ## Run locally
 
@@ -16,13 +16,13 @@ npm start
 
 Open [The Voice Construct](http://127.0.0.1:4173). The server binds to loopback. Set `PORT` to use another port.
 
-Setup copies the pinned model and the available English voice files from the local Hugging Face cache. If a file is missing, setup downloads it into `assets/`. After setup, the server uses only those local files. The voice selector includes the checkpoint's default voice and 37 English catalog voices.
+Setup copies the pinned model and the available English voice files from the local Hugging Face cache. If a file is missing, setup downloads it into `assets/`. After setup, the server uses only those local files. The voice selector includes the checkpoint's default voice and 37 English catalog voices. Each voice has a human display name while synthesis continues to use its original voice ID. Use Preview to hear a short sample of the selected voice. Samples are generated locally on first use and cached in `assets/previews/`.
 
 ## Recordings
 
-Paste up to 500,000 characters, choose a voice, and generate audio. The studio splits long scripts at paragraph and sentence boundaries when possible and joins the segments into one 24 kHz, 16-bit mono WAV. Progress counts finished segments. Real-time factor is generation time divided by audio duration.
+Paste up to 500,000 characters, choose a voice, and generate audio. The studio splits long scripts at paragraph and sentence boundaries when possible and joins the segments into one 24 kHz, 16-bit mono WAV. Progress counts finished segments. Generation speed is audio duration divided by generation time, so higher numbers mean faster synthesis.
 
-Each completed recording is saved under `recordings/<id>/audio.wav` alongside its metadata. Its display title also becomes the suggested WAV download filename. Cancelling discards the in-progress recording. The editor keeps its draft, title, voice selection, and theme in browser storage.
+Each completed recording is saved under `recordings/<id>/audio.wav` alongside its metadata. Its display title also becomes the suggested WAV download filename. Use Delete in the recordings list to remove a saved WAV and its metadata after confirmation. Cancelling generation discards the in-progress recording. The editor keeps its draft, title, voice selection, and theme in browser storage.
 
 Use `npm run dev` to serve the frontend and backend during development.
 

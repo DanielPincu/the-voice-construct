@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdir, mkdtemp, open, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { catalog, model, ptts, root, weights } from './assets.js'
+import { assets, catalog, englishVoices, model, ptts, root, weights } from './assets.js'
 import { durationFor, headerFor, readPcm } from './wav.js'
 
 export const recordings = join(root, 'recordings')
@@ -10,6 +10,8 @@ export const maxTextLength = 500_000
 const segmentLimit = 450
 const sentences = new Intl.Segmenter('en', { granularity: 'sentence' })
 const work = join(recordings, '.work')
+const previews = join(assets, 'previews')
+const previewJobs = new Map()
 
 export function splitText(text) {
   const segments = []
@@ -79,6 +81,31 @@ function synthesize(text, output, voice, signal) {
       else resolve()
     })
   })
+}
+
+export async function previewVoice(voice) {
+  const file = join(previews, voice.id + '.wav')
+  try {
+    if ((await stat(file)).size > 44) return file
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+  if (!previewJobs.has(voice.id)) {
+    const job = (async () => {
+      await mkdir(previews, { recursive: true })
+      const temporary = join(previews, voice.id + '-' + randomUUID() + '.wav')
+      try {
+        await synthesize('Hello. This is a sample of my voice.', temporary, voice)
+        await rename(temporary, file)
+        return file
+      } finally {
+        await rm(temporary, { force: true })
+      }
+    })()
+    previewJobs.set(voice.id, job)
+    job.finally(() => previewJobs.delete(voice.id)).catch(() => {})
+  }
+  return previewJobs.get(voice.id)
 }
 
 async function writeAll(file, buffer, position) {
@@ -184,10 +211,26 @@ export function createStudio() {
 
 export const recordingId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 
+export async function deleteRecording(id) {
+  await mkdir(work, { recursive: true })
+  const deleted = join(work, 'deleted-' + randomUUID())
+  await rename(join(recordings, id), deleted)
+  await rm(deleted, { recursive: true })
+  return listRecordings()
+}
+
 export async function listRecordings() {
+  const aliases = new Map((await englishVoices()).map(voice => [voice.sourceName, voice.name]))
+  aliases.set('Phonon Default', 'Alex')
+  aliases.set('Default English', 'Alex')
+  aliases.set('Origin', 'Alex')
   const entries = await readdir(recordings, { withFileTypes: true })
   const results = await Promise.all(entries
     .filter(entry => entry.isDirectory() && recordingId.test(entry.name))
-    .map(async entry => JSON.parse(await readFile(join(recordings, entry.name, 'recording.json'), 'utf8'))))
+    .map(async entry => {
+      const recording = JSON.parse(await readFile(join(recordings, entry.name, 'recording.json'), 'utf8'))
+      recording.voice = aliases.get(recording.voice) ?? recording.voice
+      return recording
+    }))
   return results.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
