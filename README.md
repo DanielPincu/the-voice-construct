@@ -22,3 +22,15 @@ Setup copies the pinned model and the available English voice files from the loc
 
 Paste up to 500,000 characters, choose a voice, and generate audio. The studio splits long scripts at paragraph and sentence boundaries when possible and joins the segments into one 24 kHz, 16-bit mono WAV. Progress counts finished segments. Real-time factor is generation time divided by audio duration.
 
+Each completed recording is saved under `recordings/<id>/audio.wav` alongside its metadata. Its display title also becomes the suggested WAV download filename. Cancelling discards the in-progress recording. The editor keeps its draft, title, voice selection, and theme in browser storage.
+
+Use `npm run dev` to serve the frontend and backend during development.
+
+## Deploy on a Linux VPS
+
+This example uses a domain such as `studio.example.com` and Caddy as the HTTPS reverse proxy. Point the domain's DNS A record at the VPS and allow inbound TCP ports 80 and 443. Keep port 4173 private. The Node server stays bound to `127.0.0.1`.
+
+1. Install Node.js 24 and the PTTS 0.8.0 binary for the VPS architecture. The [PTTS 0.8.0 release](https://github.com/gradium-ai/xn-ptts/releases/tag/v0.8.0) provides Linux binaries. On x86-64, its prebuilt binary requires glibc 2.35 or later and an x86-64-v3 CPU. Verify `ptts --version` on the VPS.
+2. Copy this project to the VPS, including `assets/model/` and `assets/catalog/`. You can omit `node_modules/`, `dist/`, and local recordings. In the project directory on the VPS, run `npm ci` and `npm run build`. If you did not copy `assets/`, run `npm run setup` first to download the model and voices.
+3. Start the server with `PUBLIC_ORIGIN=https://studio.example.com PTTS_PATH=/absolute/path/to/ptts npm start`. Replace the domain and executable path. Use a systemd service to keep this process running after logout and reboot. Set `WorkingDirectory` to the project path, `ExecStart` to the absolute path of `node server/index.js`, and include `PUBLIC_ORIGIN` and `PTTS_PATH` as environment variables. Run the service as a user that can write to `recordings/`.
+4. Configure Caddy with the following Caddyfile, replacing the domain, username, and password hash. Create the hash with `caddy hash-password`. Install and run Caddy as a system service.
