@@ -65,8 +65,15 @@ const active = (job: Job | null) => job && ['running', 'saving', 'cancelling'].i
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
 
 function Wave({ small = false }: { small?: boolean }) {
-  return <span aria-hidden="true" className={small ? 'wave wave-small' : 'wave'}>
-    <i /><i /><i /><i /><i />
+  return <span aria-hidden="true" className={
+    'inline-flex size-[34px] shrink-0 items-center justify-center gap-0.5 rounded-[9px] ' +
+    (small ? 'bg-tint text-accent' : 'bg-[#6247c5] text-white')
+  }>
+    <i className="h-[7px] w-0.5 rounded-full bg-current" />
+    <i className="h-3 w-0.5 rounded-full bg-current" />
+    <i className="h-[18px] w-0.5 rounded-full bg-current" />
+    <i className="h-3 w-0.5 rounded-full bg-current" />
+    <i className="h-[7px] w-0.5 rounded-full bg-current" />
   </span>
 }
 
@@ -101,25 +108,27 @@ function Player({ recording }: { recording: Recording }) {
       }}
       onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
       onError={() => setError('This recording could not be loaded.')} />
-    <p className="track-title">{recording.title}</p>
-    <p className="track-voice">{recording.voice}</p>
-    <div className="transport">
-      <button type="button" className="play" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
-        <span aria-hidden="true" className={playing ? 'pause-icon' : 'play-icon'} />
+    <p className="mt-3 text-sm font-semibold break-words">{recording.title}</p>
+    <p className="mt-0.5 text-xs text-muted">{recording.voice}</p>
+    <div className="mt-2.5 flex items-center gap-2.5">
+      <button type="button" className="grid size-9 shrink-0 place-items-center rounded-full border-0 bg-tint text-accent hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label={playing ? 'Pause' : 'Play'} onClick={toggle}>
+        <span aria-hidden="true" className={playing
+          ? 'h-[11px] w-[9px] border-x-[3px] border-current'
+          : 'ml-0.5 h-0 w-0 border-y-[6px] border-l-[9px] border-r-0 border-y-transparent border-l-current'} />
       </button>
-      <div className="seek">
-        <input aria-label="Seek audio" aria-valuetext={clock(position) + ' of ' + clock(duration)}
+      <div className="min-w-0 flex-1">
+        <input className="m-0 h-4 w-full cursor-pointer accent-accent" aria-label="Seek audio" aria-valuetext={clock(position) + ' of ' + clock(duration)}
           type="range" min={0} max={duration} step="any" value={Math.min(position, duration)}
           onChange={event => {
             const time = Number(event.currentTarget.value)
             if (audio.current) audio.current.currentTime = time
             setPosition(time)
           }} />
-        <div className="times"><span>{clock(position)}</span><span>{clock(duration)}</span></div>
+        <div className="flex justify-between gap-2 text-xs text-muted tabular-nums"><span>{clock(position)}</span><span>{clock(duration)}</span></div>
       </div>
     </div>
-    {error && <p className="error" role="alert">{error}</p>}
-    <a className="download-button" href={audioUrl(recording.id) + '?download'}>Download WAV <span aria-hidden="true">↓</span></a>
+    {error && <p className="mt-2.5 text-[13px] text-danger break-words" role="alert">{error}</p>}
+    <a className="mt-3 flex justify-between rounded-lg border border-border px-2.5 py-2 text-[13px] font-semibold text-accent no-underline hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={audioUrl(recording.id) + '?download'}>Download WAV <span aria-hidden="true">↓</span></a>
   </>
 }
 
@@ -227,12 +236,12 @@ function App() {
   if (job?.status === 'failed') status = 'Generation failed'
 
   return <>
-    <header className="topbar">
-      <div className="topbar-inner">
-        <div className="brand"><Wave /><span>The Voice Construct</span></div>
-        <div className="topbar-actions">
-          <span className="local"><i /> Local studio</span>
-          <button type="button" className="theme" onClick={() => {
+    <header className="border-b border-border bg-surface">
+      <div className="mx-auto flex min-h-[65px] w-[calc(100%-4rem)] max-w-[1120px] items-center justify-between gap-3 max-md:w-[calc(100%-2rem)]">
+        <div className="flex items-center gap-2.5 text-[15px] font-bold"><Wave /><span>The Voice Construct</span></div>
+        <div className="flex items-center gap-[18px] max-[380px]:gap-[9px]">
+          <span className="flex items-center gap-[7px] text-xs text-muted max-[380px]:text-[11px]"><i className="size-[7px] rounded-full bg-success" /> Local studio</span>
+          <button type="button" className="grid size-[35px] place-items-center rounded-[9px] border border-border bg-subtle text-xl leading-none hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => {
             const next = theme === 'dark' ? 'light' : 'dark'
             setTheme(next)
             writeLocal('theme', next)
@@ -244,87 +253,87 @@ function App() {
       </div>
     </header>
 
-    <main>
-      <div className="intro">
-        <h1>Text to speech</h1>
-        <p>Turn scripts, stories, and chapters into spoken audio.</p>
+    <main className="mx-auto w-[calc(100%-4rem)] max-w-[1120px] py-10 max-md:w-[calc(100%-2rem)] max-md:pt-7">
+      <div className="mb-[25px]">
+        <h1 className="text-[clamp(30px,4vw,42px)] leading-[1.1] font-bold tracking-[-0.05em]">Text to speech</h1>
+        <p className="mt-[9px] text-sm leading-normal text-muted">Turn scripts, stories, and chapters into spoken audio.</p>
       </div>
 
-      <div className="workspace">
-        <section className="card script" aria-labelledby="script-heading">
-          <div className="script-header">
-            <h2 id="script-heading">Script</h2>
-            <span className="language">English</span>
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,330px)] gap-[18px] max-md:grid-cols-1 max-md:gap-3">
+        <section className="flex min-w-0 flex-col rounded-[15px] border border-border bg-surface shadow-sm" aria-labelledby="script-heading">
+          <div className="flex items-center justify-between gap-2.5 border-b border-border px-5 py-[17px]">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em]" id="script-heading">Script</h2>
+            <span className="text-xs text-muted">English</span>
           </div>
           <label className="sr-only" htmlFor="title">Recording title (optional)</label>
-          <input id="title" className="title-input" value={title} maxLength={100} placeholder="Recording title (optional)"
+          <input id="title" className="mx-5 mt-3 border-0 border-b border-border bg-transparent px-[3px] py-[9px] text-[15px] font-semibold outline-none placeholder:text-muted focus-visible:border-accent" value={title} maxLength={100} placeholder="Recording title (optional)"
             onChange={event => { setTitle(event.target.value); writeLocal('title', event.target.value) }} />
           <label className="sr-only" htmlFor="script">Script text</label>
-          <textarea id="script" value={text} maxLength={maxLength} placeholder="Write or paste your script here…"
+          <textarea className="mx-5 my-3 min-h-[300px] w-[calc(100%-2.5rem)] flex-1 resize-y border-0 bg-transparent px-[3px] pb-3 pt-1.5 text-base leading-[1.7] outline-none placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent max-md:min-h-[258px]" id="script" value={text} maxLength={maxLength} placeholder="Write or paste your script here…"
             onChange={event => { setText(event.target.value); writeLocal('script', event.target.value) }} />
-          <div className="editor-footer">
+          <div className="flex items-center justify-between gap-2.5 border-t border-border px-5 py-[13px] text-xs text-muted tabular-nums max-[380px]:px-[14px]">
             <span>{numbers.format(words)} {words === 1 ? 'word' : 'words'}</span>
             <span>{numbers.format(text.length)} / {numbers.format(maxLength)} characters</span>
           </div>
         </section>
 
-        <div className="inspector">
-          <section className="card synthesis" aria-labelledby="generation-heading">
-            <h2 id="generation-heading">Generation</h2>
-            <p className="model">Phonon-31M English <span>Q8</span></p>
-            <label htmlFor="voice">Voice</label>
-            <select id="voice" value={voiceId} disabled={!voices.length || busy}
+        <div className="grid content-start gap-[18px] max-md:gap-3">
+          <section className="min-w-0 rounded-[15px] border border-border bg-surface p-[18px] shadow-sm" aria-labelledby="generation-heading">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em]" id="generation-heading">Generation</h2>
+            <p className="mb-[18px] mt-1.5 text-xs text-muted">Phonon-31M English <span className="ml-1 rounded bg-tint px-[5px] py-0.5 font-semibold text-accent">Q8</span></p>
+            <label className="mb-[7px] block text-[13px] font-semibold" htmlFor="voice">Voice</label>
+            <select className="block min-h-[38px] w-full rounded-lg border border-border bg-subtle px-2 py-1.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" id="voice" value={voiceId} disabled={!voices.length || busy}
               onChange={event => { setVoiceId(event.target.value); writeLocal('voice', event.target.value) }}>
               {!voices.length && <option value="default">Loading voices…</option>}
               {voices.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
-            <p className="voice-description">{voice?.description}</p>
+            <p className="mb-3 mt-[7px] min-h-9 text-xs leading-[1.45] text-muted">{voice?.description}</p>
             {busy
-              ? <button className="primary cancel" type="button" onClick={cancel}
+              ? <button className="flex min-h-10 w-full items-center justify-center gap-[7px] rounded-[9px] border border-border bg-subtle p-2 text-sm font-semibold text-ink hover:enabled:bg-surface hover:enabled:text-danger disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" type="button" onClick={cancel}
                   disabled={pending || job?.status !== 'running'}>Cancel generation</button>
-              : <button className="primary" type="button" onClick={start}
-                  disabled={pending || !voice || !text.trim()}><span className="generate-icon" aria-hidden="true">✦</span> Generate audio</button>}
-            <div className="generation-status">
-              <div className="status-line"><span role="status">{status}</span><span>{completion}%</span></div>
-              <progress max={100} value={completion} aria-label="Generation progress" />
-              <dl className="stats">
-                <div><dt>Elapsed</dt><dd>{job ? metricTime(job.elapsed) : '—'}</dd></div>
-                <div><dt>Audio duration</dt><dd>{job?.duration ? metricTime(job.duration) : '—'}</dd></div>
-                <div><dt title="Generation time divided by audio duration. Below 1× is faster than real time.">Real-time factor</dt>
-                  <dd>{job?.duration ? (job.elapsed / job.duration).toFixed(2) + '×' : '—'}</dd></div>
+              : <button className="flex min-h-10 w-full items-center justify-center gap-[7px] rounded-[9px] border border-transparent bg-accent p-2 text-sm font-semibold text-white hover:enabled:bg-accent-hover disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [[data-theme=dark]_&]:text-[#241939]" type="button" onClick={start}
+                  disabled={pending || !voice || !text.trim()}><span className="text-base" aria-hidden="true">✦</span> Generate audio</button>}
+            <div className="mt-[17px]">
+              <div className="flex justify-between gap-2 text-xs text-muted"><span role="status">{status}</span><span>{completion}%</span></div>
+              <progress className="my-[8px] mb-[15px] block h-[5px] w-full appearance-none overflow-hidden rounded-lg border-0 bg-border accent-accent [&::-webkit-progress-bar]:bg-border [&::-webkit-progress-value]:rounded-lg [&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:bg-accent" max={100} value={completion} aria-label="Generation progress" />
+              <dl className="m-0 grid grid-cols-3 gap-[5px]">
+                <div><dt className="text-[11px] text-muted">Elapsed</dt><dd className="mt-1 text-sm font-semibold tabular-nums">{job ? metricTime(job.elapsed) : '—'}</dd></div>
+                <div><dt className="text-[11px] text-muted">Audio duration</dt><dd className="mt-1 text-sm font-semibold tabular-nums">{job?.duration ? metricTime(job.duration) : '—'}</dd></div>
+                <div><dt className="text-[11px] text-muted" title="Generation time divided by audio duration. Below 1× is faster than real time.">Real-time factor</dt>
+                  <dd className="mt-1 text-sm font-semibold tabular-nums">{job?.duration ? (job.elapsed / job.duration).toFixed(2) + '×' : '—'}</dd></div>
               </dl>
             </div>
-            {(error || job?.error) && <p className="error" role="alert">{error || job?.error}</p>}
+            {(error || job?.error) && <p className="mt-2.5 text-[13px] text-danger break-words" role="alert">{error || job?.error}</p>}
           </section>
 
-          <section className="card player" aria-labelledby="playback-heading">
-            <h2 id="playback-heading">Playback</h2>
-            {selected ? <Player key={selected.id} recording={selected} /> : <div className="player-empty">
+          <section className="min-w-0 rounded-[15px] border border-border bg-surface p-[18px] shadow-sm" aria-labelledby="playback-heading">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em]" id="playback-heading">Playback</h2>
+            {selected ? <Player key={selected.id} recording={selected} /> : <div className="flex items-center gap-2.5 pt-[14px]">
               <Wave small />
-              <p>Generate audio or open a saved recording to listen.</p>
+              <p className="text-xs leading-normal text-muted">Generate audio or open a saved recording to listen.</p>
             </div>}
           </section>
         </div>
       </div>
 
-      <section className="card library" aria-labelledby="recordings-heading">
-        <div className="library-header">
-          <h2 id="recordings-heading">Recordings</h2>
-          <span>{recordings.length} saved locally</span>
+      <section className="mt-[18px] min-w-0 overflow-hidden rounded-[15px] border border-border bg-surface shadow-sm max-md:mt-3" aria-labelledby="recordings-heading">
+        <div className="flex items-center justify-between gap-2.5 border-b border-border px-5 py-4">
+          <h2 className="text-[15px] font-semibold tracking-[-0.015em]" id="recordings-heading">Recordings</h2>
+          <span className="text-xs text-muted">{recordings.length} saved locally</span>
         </div>
-        {recordings.length > 0 ? <ul>
-          {recordings.map(recording => <li key={recording.id} className={selected?.id === recording.id ? 'selected' : ''}>
-            <button type="button" className="recording" aria-pressed={selected?.id === recording.id}
+        {recordings.length > 0 ? <ul className="m-0 list-none p-0">
+          {recordings.map(recording => <li key={recording.id} className={selected?.id === recording.id ? 'flex items-center border-b border-border bg-subtle px-3 py-[5px] last:border-0' : 'flex items-center border-b border-border px-3 py-[5px] last:border-0'}>
+            <button type="button" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg border-0 bg-transparent px-2 py-1.5 text-left hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-pressed={selected?.id === recording.id}
               onClick={() => setSelected(recording)}>
-              <span className="recording-icon"><Wave small /></span>
-              <span className="recording-text"><strong>{recording.title}</strong>
-                <span>{recording.voice} · {dates.format(new Date(recording.createdAt))}</span></span>
-              <span className="recording-duration">{clock(recording.duration)}</span>
+              <span ><Wave small /></span>
+              <span className="grid min-w-0 gap-[3px]"><strong className="overflow-hidden text-ellipsis whitespace-nowrap text-[13px]">{recording.title}</strong>
+                <span className="overflow-hidden text-ellipsis whitespace-nowrap text-xs text-muted">{recording.voice} · {dates.format(new Date(recording.createdAt))}</span></span>
+              <span className="ml-auto text-xs text-muted tabular-nums">{clock(recording.duration)}</span>
             </button>
-            <a className="row-download" href={audioUrl(recording.id) + '?download'}
+            <a className="grid h-9 w-8 place-items-center rounded-lg text-lg text-accent no-underline hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={audioUrl(recording.id) + '?download'}
               aria-label={'Download ' + recording.title + ' as WAV'} title="Download WAV">↓</a>
           </li>)}
-        </ul> : <p className="library-empty">Your generated WAV files will appear here.</p>}
+        </ul> : <p className="px-5 py-[18px] text-[13px] text-muted">Your generated WAV files will appear here.</p>}
       </section>
     </main>
   </>
