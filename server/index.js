@@ -37,7 +37,7 @@ try {
   process.exit(1)
 }
 await access(ptts).catch(() => {
-  console.error('PTTS was not found at ' + ptts + '. Set PTTS_PATH to its executable if needed.')
+  console.error('PTTS was not found at ' + ptts + '. Run npm run setup or set PTTS_PATH to its executable.')
   process.exit(1)
 })
 if (!dev) {
