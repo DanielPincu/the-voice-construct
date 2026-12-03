@@ -22,7 +22,7 @@ type Job = {
   error?: string
 }
 
-const maxLength = 500_000
+const maxLength = 1_000_000
 const numbers = new Intl.NumberFormat()
 const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
 const systemTheme = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'

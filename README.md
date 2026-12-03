@@ -20,7 +20,7 @@ Setup copies the pinned model and the available English voice files from the loc
 
 ## Recordings
 
-Paste up to 500,000 characters, choose a voice, and generate audio. The studio splits long scripts at paragraph and sentence boundaries when possible and joins the segments into one 24 kHz, 16-bit mono WAV. Progress counts finished segments. Generation speed is audio duration divided by generation time, so higher numbers mean faster synthesis.
+Paste up to 1,000,000 characters, choose a voice, and generate audio. The studio splits long scripts at paragraph and sentence boundaries when possible and joins the segments into one 24 kHz, 16-bit mono WAV. Progress counts finished segments. Generation speed is audio duration divided by generation time, so higher numbers mean faster synthesis.
 
 Each completed recording is saved under `recordings/<id>/audio.wav` alongside its metadata. Its display title also becomes the suggested WAV download filename. Use Delete in the recordings list to remove a saved WAV and its metadata after confirmation. Cancelling generation discards the in-progress recording. The editor keeps its draft, title, voice selection, and theme in browser storage.
 

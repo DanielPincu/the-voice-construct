@@ -6,7 +6,7 @@ import { assets, catalog, englishVoices, model, ptts, root, weights } from './as
 import { durationFor, headerFor, readPcm } from './wav.js'
 
 export const recordings = join(root, 'recordings')
-export const maxTextLength = 500_000
+export const maxTextLength = 1_000_000
 const segmentLimit = 450
 const sentences = new Intl.Segmenter('en', { granularity: 'sentence' })
 const work = join(recordings, '.work')
@@ -17,7 +17,7 @@ export function splitText(text) {
   const segments = []
   let current = ''
   const flush = () => {
-    if (current) segments.push(current)
+    if (/[\p{L}\p{N}]/u.test(current)) segments.push(current)
     current = ''
   }
   const append = piece => {
@@ -182,6 +182,9 @@ export function createStudio() {
         throw Object.assign(new Error('A recording is already being generated.'), { status: 409 })
       }
       const segments = splitText(text)
+      if (!segments.length) {
+        throw Object.assign(new Error('Enter text containing words or numbers.'), { status: 400 })
+      }
       job = {
         id: randomUUID(),
         title: title || [...text.split('\n')[0]].slice(0, 72).join(''),

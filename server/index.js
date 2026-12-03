@@ -59,7 +59,7 @@ async function bodyOf(request) {
   let bytes = 0
   for await (const part of request.iterator({ destroyOnReturn: false })) {
     bytes += part.length
-    if (bytes > 4_000_000) {
+    if (bytes > 8_000_000) {
       request.resume()
       throw Object.assign(new Error('The request is too large.'), { status: 413 })
     }
@@ -154,7 +154,7 @@ async function handle(request, response) {
     if (!voice) return json(response, 400, { error: 'Choose an English voice.' })
     const text = typeof body.text === 'string' ? body.text.trim() : ''
     if (!text || text.length > maxTextLength || text.includes('\u0000')) {
-      return json(response, 400, { error: 'Enter 1 to 500,000 characters of plain text.' })
+      return json(response, 400, { error: 'Enter 1 to 1,000,000 characters of plain text.' })
     }
     const title = typeof body.title === 'string' ? body.title.trim().slice(0, 100) : ''
     return json(response, 202, studio.start(text, title, voice))
