@@ -95,4 +95,4 @@ for (let index = 0; index < voices.length; index += 6) {
   await Promise.all(voices.slice(index, index + 6).map(voice =>
     install(catalogSource, voice.file.slice(catalog.length + 1))))
 }
-console.log('Installed the local Q8 model, ' + voices.length + ' English catalog voices, and PTTS 0.8.0.')
+console.log('Installed the local Q4K model, ' + voices.length + ' English catalog voices, and PTTS 0.8.0.')

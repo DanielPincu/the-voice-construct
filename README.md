@@ -1,6 +1,6 @@
 # The Voice Construct
 
-A local text-to-speech studio for long scripts and audiobooks. It uses React, TypeScript, Vite, Tailwind CSS, and a Node.js server that runs PTTS 0.8.0 with Gradium's English 31M Q8 model on the CPU.
+A local text-to-speech studio for long scripts and audiobooks. It uses React, TypeScript, Vite, Tailwind CSS, and a Node.js server that runs PTTS 0.8.0 with Gradium's English 31M Q4K model on the CPU.
 
 ## Run locally
 

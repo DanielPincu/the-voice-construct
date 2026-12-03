@@ -59,7 +59,7 @@ function synthesize(text, output, voice, signal) {
   return new Promise((resolve, reject) => {
     const args = [
       '--model', model, '--voice-catalog', catalog, '--weights', weights,
-      '--quant', 'q8_0', '--device', 'cpu', '--lang', 'en', '--output', output,
+      '--quant', 'q4k', '--device', 'cpu', '--lang', 'en', '--output', output,
     ]
     if (voice.file) args.push('--voice', voice.file)
     args.push('--', text)
@@ -84,7 +84,7 @@ function synthesize(text, output, voice, signal) {
 }
 
 export async function previewVoice(voice) {
-  const file = join(previews, voice.id + '.wav')
+  const file = join(previews, voice.id + '-q4k.wav')
   try {
     if ((await stat(file)).size > 44) return file
   } catch (error) {

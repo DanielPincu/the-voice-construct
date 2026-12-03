@@ -6,7 +6,7 @@ export const root = fileURLToPath(new URL('../', import.meta.url))
 export const assets = join(root, 'assets')
 export const model = join(assets, 'model')
 export const catalog = join(assets, 'catalog')
-export const weights = 'model.q8.gguf'
+export const weights = 'model.q4k.gguf'
 export const localPtts = join(assets, 'bin', process.platform === 'win32' ? 'ptts.exe' : 'ptts')
 export const ptts = process.env.PTTS_PATH || localPtts
 

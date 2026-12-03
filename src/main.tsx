@@ -343,7 +343,7 @@ function App() {
         <div className="grid content-start gap-[18px] max-md:gap-3">
           <section className="min-w-0 rounded-[15px] border border-border bg-surface p-[18px] shadow-sm" aria-labelledby="generation-heading">
             <h2 className="text-[15px] font-semibold tracking-[-0.015em]" id="generation-heading">Generation</h2>
-            <p className="mb-[18px] mt-1.5 text-xs text-muted">English voice model <span className="ml-1 rounded bg-tint px-[5px] py-0.5 font-semibold text-accent">Q8</span></p>
+            <p className="mb-[18px] mt-1.5 text-xs text-muted">English voice model <span className="ml-1 rounded bg-tint px-[5px] py-0.5 font-semibold text-accent">Q4K</span></p>
             <label className="mb-[7px] block text-[13px] font-semibold" htmlFor="voice">Voice</label>
             <div className="flex gap-2">
               <select className="block min-h-[38px] min-w-0 flex-1 rounded-lg border border-border bg-subtle px-2 py-1.5 text-sm disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" id="voice" value={voiceId} disabled={!voices.length || busy}
